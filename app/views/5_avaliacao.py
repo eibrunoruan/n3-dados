@@ -42,7 +42,9 @@ st.metric(
 )
 st.write(
     f"Nos {av['fracao_confiante']:.1%} dos jogos em que o modelo dá {limiar:.0%} ou mais para um lado, "
-    f"ele acerta {av['acuracia_confiante']:.1%}. É aqui que o modelo agrega valor de verdade."
+    f"ele acerta {av['acuracia_confiante']:.1%}. "
+    f"Atenção: esse número vale só para esse subconjunto; a acurácia sobre todos os jogos de 2024 é a da tabela acima ({logistica.acuracia:.1%}). "
+    "Nos demais jogos o modelo é menos conclusivo."
 )
 
 st.header("Matriz de confusão da regressão logística")

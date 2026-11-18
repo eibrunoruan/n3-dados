@@ -54,7 +54,8 @@ metricas = av["metricas"].set_index("modelo")
 st.subheader("Recomendação")
 st.success(
     f"Quando o modelo dá {av['limiar']:.0%} ou mais para um lado, ele acerta {av['acuracia_confiante']:.1%} "
-    f"(contra {metricas.loc['Sempre o mandante', 'acuracia']:.0%} da regra do mandante), em 2024. "
-    f"Isso vale para {av['fracao_confiante']:.1%} dos jogos. Nos demais, trate o resultado como incerto: "
+    f"em 2024, mas isso vale só para {av['fracao_confiante']:.1%} dos jogos. "
+    f"Para comparar: a regra do mandante acerta {metricas.loc['Sempre o mandante', 'acuracia']:.0%} sobre todos os jogos de 2024, "
+    "não só sobre os jogos em que o modelo está confiante. Nos demais jogos, trate o resultado como incerto: "
     "o modelo não é uma garantia, e sim uma estimativa de probabilidade."
 )
