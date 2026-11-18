@@ -1,0 +1,22 @@
+from app.models.artefatos import salvar
+from app.models.features import calcular_features
+from app.models.preditor import TEMPORADA_TESTE, avaliar, treinar_final
+from app.models.repositorio import carregar_partidas
+
+
+def main() -> None:
+    partidas = carregar_partidas()
+    df, estado = calcular_features(partidas)
+    resultado = avaliar(df)
+    modelo = treinar_final(df)
+    estado.avancar_temporada(TEMPORADA_TESTE + 1)
+    times = sorted(df[df.temporada == TEMPORADA_TESTE].mandante.unique())
+    salvar(resultado, modelo, estado, times)
+
+    print(resultado.metricas.to_string(index=False, float_format=lambda v: f"{v:.4f}"))
+    print(f"Acurácia nos jogos confiantes: {resultado.acuracia_confiante:.4f}")
+    print(f"Fração de jogos confiantes: {resultado.fracao_confiante:.4f}")
+
+
+if __name__ == "__main__":
+    main()

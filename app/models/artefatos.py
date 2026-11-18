@@ -1,0 +1,85 @@
+import json
+import math
+from pathlib import Path
+
+import joblib
+import pandas as pd
+from sklearn.pipeline import Pipeline
+
+from app.config import ARTEFATOS
+from app.models.features import EstadoTimes
+from app.models.preditor import LIMIAR_CONFIANCA, ResultadoAvaliacao
+
+_AVALIACAO = "avaliacao.json"
+_PREVISOES = "previsoes_2024.csv"
+_MODELO = "modelo_final.joblib"
+_ESTADO = "estado_times.json"
+
+
+class ArtefatosAusentes(Exception):
+    pass
+
+
+def _nan_para_none(valor):
+    if isinstance(valor, float) and math.isnan(valor):
+        return None
+    if isinstance(valor, dict):
+        return {k: _nan_para_none(v) for k, v in valor.items()}
+    if isinstance(valor, list):
+        return [_nan_para_none(v) for v in valor]
+    return valor
+
+
+def _escrever_json(caminho: Path, dados: dict) -> None:
+    caminho.write_text(json.dumps(_nan_para_none(dados), ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def salvar(
+    resultado: ResultadoAvaliacao,
+    modelo: Pipeline,
+    estado: EstadoTimes,
+    times_2024: list[str],
+    destino: Path = ARTEFATOS,
+) -> None:
+    destino.mkdir(parents=True, exist_ok=True)
+    _escrever_json(
+        destino / _AVALIACAO,
+        {
+            "metricas": resultado.metricas.to_dict(orient="records"),
+            "matrizes": resultado.matrizes,
+            "coeficientes": resultado.coeficientes.to_dict(orient="split"),
+            "acuracia_confiante": resultado.acuracia_confiante,
+            "fracao_confiante": resultado.fracao_confiante,
+            "limiar": LIMIAR_CONFIANCA,
+        },
+    )
+    resultado.previsoes.to_csv(destino / _PREVISOES, index=False)
+    joblib.dump(modelo, destino / _MODELO)
+    _escrever_json(destino / _ESTADO, {"estado": estado.to_dict(), "times_2024": times_2024})
+
+
+def _exigir(origem: Path, nomes: list[str]) -> None:
+    faltando = [n for n in nomes if not (origem / n).exists()]
+    if faltando:
+        raise ArtefatosAusentes(
+            f"Artefatos ausentes em {origem}: {', '.join(faltando)}. Rode `uv run python scripts/treinar.py`."
+        )
+
+
+def carregar_avaliacao(origem: Path = ARTEFATOS) -> dict:
+    """Chaves: metricas (DataFrame), matrizes, coeficientes (DataFrame), acuracia_confiante, fracao_confiante, limiar, previsoes (DataFrame)."""
+    _exigir(origem, [_AVALIACAO, _PREVISOES])
+    dados = json.loads((origem / _AVALIACAO).read_text(encoding="utf-8"))
+    dados["metricas"] = pd.DataFrame(dados["metricas"], columns=["modelo", "acuracia", "log_loss"]).astype(
+        {"acuracia": float, "log_loss": float}
+    )
+    dados["coeficientes"] = pd.DataFrame(**dados["coeficientes"])
+    dados["previsoes"] = pd.read_csv(origem / _PREVISOES, parse_dates=["data_hora"])
+    return dados
+
+
+def carregar_simulador(origem: Path = ARTEFATOS) -> tuple[Pipeline, EstadoTimes, list[str]]:
+    _exigir(origem, [_MODELO, _ESTADO])
+    modelo = joblib.load(origem / _MODELO)
+    dados = json.loads((origem / _ESTADO).read_text(encoding="utf-8"))
+    return modelo, EstadoTimes.from_dict(dados["estado"]), dados["times_2024"]
