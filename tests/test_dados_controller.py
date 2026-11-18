@@ -2,17 +2,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from app import config
-from app.controllers import ArtefatosAusentes
-from app.controllers.avaliacao_controller import obter_avaliacao
-from app.controllers.eda_controller import (
+from app.controllers.dados_controller import (
+    dados_da_pagina,
     partidas_com_features,
     perfil_qualidade,
     resultados_por_temporada,
     vitoria_por_diff_elo,
     vitoria_por_forma,
 )
-from app.controllers.simulador_controller import Previsao, prever_confronto, times_disponiveis
 
 
 def test_resultados_por_temporada_somam_100():
@@ -64,42 +61,26 @@ def test_perfil_qualidade_formacao():
     assert p.loc["arena", "pct_vazio"] == 0
 
 
-def test_prever_confronto_probabilidades():
-    p = prever_confronto("Palmeiras", "Flamengo")
-    assert isinstance(p, Previsao)
-    assert p.p_mandante + p.p_empate + p.p_visitante == pytest.approx(1)
+def test_numeros_da_eda_sao_calculados_e_entram_nos_textos():
+    d = dados_da_pagina()
+    assert "43,9" in d.resultados.texto and "54,7" in d.resultados.texto and "49,5" in d.resultados.texto
+    assert "{" not in d.resultados.texto + d.elo.texto + d.forma.texto
+    assert d.elo.titulo_grafico == "Quanto mais forte o mandante, mais ele vence: de 31% a 67%"
+    assert "sobe de 31%" in d.elo.texto and "para 67%" in d.elo.texto and "de 0 a 14" in d.elo.texto
+    assert "cerca de 46%" in d.forma.texto and "cerca de 62%" in d.forma.texto and "(45 e 72)" in d.forma.texto
 
 
-def test_prever_mesmo_time_erro():
-    with pytest.raises(ValueError, match="dois times diferentes"):
-        prever_confronto("Flamengo", "Flamengo")
+def test_numeros_da_eda_acompanham_os_dados():
+    d = dados_da_pagina()
+    m = d.resultados.tabela[d.resultados.tabela.resultado == "Mandante"].pct
+    assert f"{m.min():.1f}".replace(".", ",") in d.resultados.texto
+    elo = d.elo.tabela.set_index("faixa").pct_vitoria_mandante
+    assert f"{elo['-200 a -100']:.0f}%" in d.elo.titulo_grafico
 
 
-def test_prever_time_desconhecido_erro():
-    with pytest.raises(ValueError, match="Inexistente"):
-        prever_confronto("Inexistente", "Flamengo")
-
-
-def test_times_disponiveis_sao_os_20_de_2024():
-    assert len(times_disponiveis()) == 20 and "Vitoria" in times_disponiveis()
-
-
-def test_controllers_propagam_artefatos_ausentes(tmp_path, monkeypatch):
-    monkeypatch.setattr(config, "ARTEFATOS", tmp_path)
-    with pytest.raises(ArtefatosAusentes):
-        obter_avaliacao()
-    with pytest.raises(ArtefatosAusentes):
-        times_disponiveis()
-    with pytest.raises(ArtefatosAusentes):
-        prever_confronto("Palmeiras", "Flamengo")
-
-
-def test_parametros_modelo_expoe_constantes_do_modelo():
-    from app.controllers.avaliacao_controller import parametros_modelo
-    from app.models import features, preditor
-
-    p = parametros_modelo()
-    assert p["K"] == features.K and p["VANTAGEM_MANDO"] == features.VANTAGEM_MANDO
-    assert p["FEATURES"] == features.FEATURES
-    assert p["TEMPORADA_TESTE"] == preditor.TEMPORADA_TESTE
-    assert p["LIMIAR_CONFIANCA"] == preditor.LIMIAR_CONFIANCA
+def test_dados_da_pagina_tabelas_prontas_para_exibir():
+    d = dados_da_pagina()
+    assert set(d.resultados.tabela.resultado) == {"Mandante", "Empate", "Visitante"}
+    assert list(d.arquivos.columns) == ["Arquivo", "Linhas", "Conteúdo", "Cobertura"]
+    assert list(d.perfil.columns) == ["coluna", "tipo", "pct_vazio"]
+    assert d.fonte.startswith("Kaggle")

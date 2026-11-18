@@ -1,0 +1,4 @@
+- `K = {K:.0f}`: quanto o Elo muda a cada jogo.
+- `mando = {VANTAGEM_MANDO:.0f}`: pontos de bônus para o mandante no cálculo do esperado.
+- `resultado` vale 1 para vitória do mandante, 0,5 para empate e 0 para derrota.
+- A cada nova temporada, o Elo de cada time volta {REGRESSAO_TEMPORADA:.0%} do caminho até {ELO_INICIAL:.0f}.

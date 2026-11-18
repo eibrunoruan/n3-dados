@@ -1,0 +1,1 @@
+Treino: temporadas de {PRIMEIRA_TEMPORADA_TREINO} a {ultima_treino}. Teste: temporada {TEMPORADA_TESTE} inteira, que o modelo nunca viu. O teste é feito rodada a rodada: o Elo segue atualizando com os resultados reais já ocorridos antes de cada jogo, o que é informação legítima de pré-jogo.

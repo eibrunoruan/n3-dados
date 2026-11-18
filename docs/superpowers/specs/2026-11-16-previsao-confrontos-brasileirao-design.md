@@ -118,24 +118,32 @@ Para "estrela fora", três caminhos foram discutidos: (1) suspensão do artilhei
 n3-dados/
   data/raw/                    CSVs do Kaggle (não editados)
   app/
-    models/                    M — dados e regras de negócio
+    main.py                    só set_page_config + st.navigation
+    models/                    M — dados e regras de negócio (sem Streamlit nem Plotly)
       repositorio.py           carrega e limpa os CSVs (temporada, alvo, nomes de times)
       features.py              Elo, forma, aproveitamento casa/fora (só jogos anteriores)
       preditor.py              regressão logística, Random Forest, referências simples
-    controllers/               C — orquestra models e entrega dados prontos às views
-      eda_controller.py        dados dos 3 gráficos e do perfil de qualidade
-      avaliacao_controller.py  treino até 2023, teste em 2024, métricas e comparação
-      simulador_controller.py  mandante + visitante → 3 probabilidades e o "porquê"
-    views/                     V — páginas Streamlit, só desenham
-      1_negocio.py  2_dados.py  3_preparacao.py
-      4_modelagem.py  5_avaliacao.py  6_simulador.py
+      artefatos.py             salva e carrega os artefatos do treino
+      conteudo.py              lê os textos Markdown de app/conteudo/
+    conteudo/                  textos das páginas em Markdown, com placeholders para os números
+    controllers/               C — um por página; entregam dados prontos às views
+      negocio_controller.py  dados_controller.py  preparacao_controller.py
+      modelagem_controller.py  avaliacao_controller.py  simulador_controller.py
+    views/                     V — uma por página; cada uma expõe render() e só desenha
+      negocio_view.py  dados_view.py  preparacao_view.py
+      modelagem_view.py  avaliacao_view.py  simulador_view.py
+      componentes/graficos.py  todas as figuras Plotly
   scripts/treinar.py           treina e salva o modelo final (2003–2024) e os resultados da avaliação
-  tests/                       testes de Elo, forma e ausência de vazamento
+  tests/                       testes de Elo, forma, vazamento, controllers, views e arquitetura
   docs/                        este design
 ```
 
 Regras da arquitetura:
-- Views não importam models diretamente; passam sempre por um controller.
+- Um controller e uma view por página (etapa do CRISP-DM); `main.py` só registra as páginas.
+- Models não importam Streamlit nem Plotly; controllers só importam models e config.
+- Cada controller expõe `dados_da_pagina()`, que devolve um `dataclass` pronto para desenhar: tabelas com colunas renomeadas, números já calculados e textos já preenchidos (o simulador também expõe `times_disponiveis()` e `prever_confronto()`).
+- Views só desenham: chamam o controller, usam `componentes/graficos.py` e `st.*`; não importam models, não montam DataFrames e não escrevem números de resultado à mão.
+- Os textos das páginas ficam em `app/conteudo/*.md`; números vêm de cálculo e entram por placeholders.
 - O treino roda fora do app (`scripts/treinar.py`); o app só carrega os artefatos salvos, para abrir rápido na apresentação.
 - Cada página traz um texto curto explicando a decisão daquela etapa, servindo de apoio aos slides e de estudo para a arguição.
 

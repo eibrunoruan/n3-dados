@@ -1,0 +1,1 @@
+Entre as faixas com muitos jogos, a vitória do mandante sobe de {pct_visitante_forte}% (Elo do visitante 100 a 200 pontos acima) para {pct_mandante_forte}% (Elo do mandante 100 a 200 pontos acima). Cuidado com as pontas: as faixas extremas têm poucos jogos (de {jogos_minimo} a {jogos_maximo}), então seus percentuais não são confiáveis.

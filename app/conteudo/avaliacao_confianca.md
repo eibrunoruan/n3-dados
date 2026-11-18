@@ -1,0 +1,1 @@
+Nos {fracao_confiante:.1%} dos jogos em que o modelo dá {limiar:.0%} ou mais para um lado, ele acerta {acuracia_confiante:.1%}. Atenção: esse número vale só para esse subconjunto; a acurácia sobre todos os jogos de 2024 é a da tabela acima ({acuracia_logistica:.1%}). Nos demais jogos o modelo é menos conclusivo.

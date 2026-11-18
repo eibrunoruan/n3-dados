@@ -1,0 +1,1 @@
+Torcedores, jogadores de fantasy (Cartola) e imprensa esportiva que querem estimar um confronto antes da rodada, e analistas de clube que querem quantificar o peso do mando de campo e da forma recente.

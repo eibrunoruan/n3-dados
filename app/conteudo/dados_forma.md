@@ -1,0 +1,1 @@
+A vitória do mandante vai de cerca de {pct_parecida}% (forma parecida) a cerca de {pct_melhor}% (mandante com forma bem melhor), uma subida mais suave que a da diferença de Elo. As faixas das pontas têm poucos jogos ({jogos_inferior} e {jogos_superior}).

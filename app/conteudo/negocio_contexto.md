@@ -1,0 +1,1 @@
+O Campeonato Brasileiro Série A tem muito acaso: o time mais forte nem sempre vence. Este projeto monta um **simulador de confrontos**: escolhem-se dois times, com mando de campo definido, e o modelo devolve a probabilidade de vitória do mandante, de empate e de vitória do visitante.

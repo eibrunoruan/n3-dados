@@ -1,0 +1,1 @@
+Classificação com 3 classes: vitória do mandante (M), empate (E) ou vitória do visitante (V). O modelo escolhido é a **regressão logística multinomial** com variáveis padronizadas, porque dá probabilidades e é explicável. A **Random Forest** com as mesmas variáveis serve de comparação.

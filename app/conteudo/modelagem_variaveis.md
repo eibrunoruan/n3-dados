@@ -1,0 +1,5 @@
+- `diff_elo`: Elo do mandante menos Elo do visitante: a diferença de força entre os times.
+- `forma_mandante`: Pontos por jogo do mandante nos últimos {JANELA_FORMA} jogos.
+- `forma_visitante`: Pontos por jogo do visitante nos últimos {JANELA_FORMA} jogos.
+- `casa_mandante`: Pontos por jogo do mandante em casa, nos últimos {JANELA_MANDO} jogos como mandante.
+- `fora_visitante`: Pontos por jogo do visitante fora de casa, nos últimos {JANELA_MANDO} jogos como visitante.

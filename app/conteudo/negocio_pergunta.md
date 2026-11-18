@@ -1,0 +1,1 @@
+Usando apenas informações disponíveis antes do jogo (força dos times, mando de campo e forma recente), conseguimos estimar o resultado de um confronto da Série A melhor do que a regra simples "o mandante sempre vence"?

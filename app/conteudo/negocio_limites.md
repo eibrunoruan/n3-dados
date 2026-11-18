@@ -1,0 +1,3 @@
+- Não prevê placar exato nem recomenda apostas.
+- Não usa dados fora do dataset do Kaggle (nada de 2025/2026).
+- Não promete acerto alto: futebol tem muito acaso e o resultado será apresentado como ele é.

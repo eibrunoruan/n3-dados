@@ -1,0 +1,1 @@
+Elo: {mandante} {elo_mandante:.0f} contra {visitante} {elo_visitante:.0f}. Forma (pontos por jogo nos últimos 5): {mandante} {forma_mandante:.2f} e {visitante} {forma_visitante:.2f}. O mandante ainda ganha um bônus pelo mando de campo.

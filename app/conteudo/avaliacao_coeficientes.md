@@ -1,0 +1,1 @@
+Coeficientes positivos aumentam a chance daquela classe. A variável mais forte é `{variavel}` (maior coeficiente em valor absoluto: {coeficiente:+.2f}, para a classe {classe}). As demais têm peso menor.

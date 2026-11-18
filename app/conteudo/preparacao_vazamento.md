@@ -1,0 +1,1 @@
+Toda variável de um jogo é calculada só com jogos anteriores a ele. Nenhuma informação do próprio jogo (placar, gols, cartões, estatísticas) entra como variável. Para isso, todos os jogos são ordenados cronologicamente e o estado de cada time (Elo e pontos recentes) é lido antes de registrar o resultado do jogo.
