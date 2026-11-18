@@ -1,3 +1,3 @@
-- Empates raramente são previstos: é a classe mais difícil de separar.
+- O modelo {frase_empates}: é a classe mais difícil de separar.
 - O dataset não tem escalações: ausências de jogadores, lesões e troca de técnico ficam fora do modelo.
-- Renomeações de clube (como Grêmio Barueri, 2009, e Grêmio Prudente, 2010) são tratadas como times distintos: o Elo recomeça do zero.
+- Renomeações de clube (como Grêmio Barueri, 2009, e Grêmio Prudente, 2010) são tratadas como times distintos: o Elo recomeça em {elo_inicial}.

@@ -7,7 +7,7 @@ Requisitos: `/Users/dev/Downloads/Projeto_N3_Ciencia_de_Dados.pdf` (6 etapas do 
 
 Um **simulador de confrontos**: escolhe-se dois times da Série A (ex.: Palmeiras x Flamengo, com mando definido) e o modelo devolve a probabilidade de vitória do mandante, empate e vitória do visitante.
 
-Por trás do simulador, o projeto precisa **provar que o modelo funciona**: treina-se com 2003–2023, esconde-se 2024, e mede-se o acerto em 2024 contra referências simples.
+Por trás do simulador, o projeto precisa **provar que o modelo funciona**: treina-se com 2006–2023 (2003–2005 só aquecem o Elo), esconde-se 2024, e mede-se o acerto em 2024 contra referências simples.
 
 ### Pergunta do projeto (proposta)
 
@@ -92,7 +92,7 @@ Para "estrela fora", três caminhos foram discutidos: (1) suspensão do artilhei
 ### Modelagem (etapa 4)
 - Regressão logística multinomial (scikit-learn), variáveis padronizadas.
 - Modelo de comparação: Random Forest com as mesmas variáveis.
-- Treino: temporadas até 2023. Teste: temporada 2024 completa, prevista rodada a rodada (o Elo segue atualizando com os resultados reais de 2024 já ocorridos antes de cada jogo — informação legítima pré-jogo).
+- Treino: temporadas de 2006 a 2023 (2003–2005 só aquecem o Elo). Teste: temporada 2024 completa, prevista rodada a rodada (o Elo segue atualizando com os resultados reais de 2024 já ocorridos antes de cada jogo — informação legítima pré-jogo).
 
 ### Avaliação (etapa 5)
 - Referências: "mandante sempre vence" (~47% em 2024) e "sorteio pela frequência histórica".
@@ -101,13 +101,13 @@ Para "estrela fora", três caminhos foram discutidos: (1) suspensão do artilhei
 - Limitações a apresentar: empates quase nunca são previstos; o dataset não tem escalações, então ausências de jogadores, lesões e troca de técnico ficam fora do modelo.
 
 ### EDA (etapa 2) — 3 gráficos com título-descoberta (propostas)
-1. Distribuição M/E/V por temporada → "Jogar em casa vale quase metade das vitórias".
+1. Distribuição M/E/V por temporada → "O mandante vence quase metade dos jogos".
 2. Diferença de Elo pré-jogo × taxa de vitória do mandante → "Quanto maior a diferença de força, mais previsível o jogo".
 3. Forma recente (pontos nos últimos 5 jogos) × taxa de vitória → título conforme o que os dados mostrarem.
 
 ### Simulador (etapa 6)
 - App Streamlit: escolher mandante e visitante entre os 20 times da Série A 2024; exibe as 3 probabilidades em barra e o "porquê" (Elo e forma de cada time).
-- Usa o modelo final retreinado com 2003–2024 e o estado de cada time (Elo, forma) ao fim de 2024.
+- Usa o modelo final retreinado com 2006–2024 (2003–2005 só aquecem o Elo) e o estado de cada time (Elo, forma) ao fim de 2024.
 - Mostra também o acerto em 2024 vs. referência, para sustentar a recomendação.
 
 ## 7. Entregáveis e estrutura
@@ -133,7 +133,7 @@ n3-dados/
       negocio_view.py  dados_view.py  preparacao_view.py
       modelagem_view.py  avaliacao_view.py  simulador_view.py
       componentes/graficos.py  todas as figuras Plotly
-  scripts/treinar.py           treina e salva o modelo final (2003–2024) e os resultados da avaliação
+  scripts/treinar.py           treina e salva o modelo final (2006–2024; 2003–2005 só aquecem o Elo) e os resultados da avaliação
   tests/                       testes de Elo, forma, vazamento, controllers, views e arquitetura
   docs/                        este design
 ```

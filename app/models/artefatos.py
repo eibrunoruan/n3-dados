@@ -10,6 +10,17 @@ from app.config import ARTEFATOS
 from app.models.features import EstadoTimes
 from app.models.preditor import LIMIAR_CONFIANCA, ResultadoAvaliacao
 
+_CAMPOS_CONFIANCA = [
+    "acuracia_mandante_confiante",
+    "pct_mandante_vence_confiante",
+    "pct_mandante_vence_resto",
+    "jogos_discordantes",
+    "acertos_modelo_discordantes",
+    "acertos_mandante_discordantes",
+    "empates_previstos",
+    "total_jogos",
+    "frequencias_treino",
+]
 _AVALIACAO = "avaliacao.json"
 _PREVISOES = "previsoes_2024.csv"
 _MODELO = "modelo_final.joblib"
@@ -51,6 +62,7 @@ def salvar(
             "acuracia_confiante": resultado.acuracia_confiante,
             "fracao_confiante": resultado.fracao_confiante,
             "limiar": LIMIAR_CONFIANCA,
+            **{campo: getattr(resultado, campo) for campo in _CAMPOS_CONFIANCA},
         },
     )
     resultado.previsoes.to_csv(destino / _PREVISOES, index=False)
@@ -67,7 +79,7 @@ def _exigir(origem: Path, nomes: list[str]) -> None:
 
 
 def carregar_avaliacao(origem: Path = ARTEFATOS) -> dict:
-    """Chaves: metricas (DataFrame), matrizes, coeficientes (DataFrame), acuracia_confiante, fracao_confiante, limiar, previsoes (DataFrame)."""
+    """Chaves: metricas (DataFrame), matrizes, coeficientes (DataFrame), acuracia_confiante, fracao_confiante, limiar, os campos de _CAMPOS_CONFIANCA e previsoes (DataFrame)."""
     _exigir(origem, [_AVALIACAO, _PREVISOES])
     dados = json.loads((origem / _AVALIACAO).read_text(encoding="utf-8"))
     dados["metricas"] = pd.DataFrame(dados["metricas"], columns=["modelo", "acuracia", "log_loss"]).astype(

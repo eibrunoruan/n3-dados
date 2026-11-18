@@ -1,0 +1,1 @@
+O simulador usa o modelo retreinado com as temporadas {primeira}–{ultima} e o estado dos times (Elo e forma) ao fim de {ultima}, com o Elo já puxado {regressao} do caminho em direção a {elo_inicial} para a temporada seguinte.

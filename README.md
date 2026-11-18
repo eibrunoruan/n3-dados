@@ -10,6 +10,8 @@ Os CSVs em `data/raw/` vêm do repositório GitHub do mesmo autor: https://githu
 
 ## Instalar
 
+O projeto usa **Python 3.12** (fixado em `.python-version` e `pyproject.toml`); o `uv` baixa essa versão sozinho.
+
 ```
 uv sync
 ```
@@ -28,7 +30,10 @@ uv run streamlit run app/main.py
 
 ## Testar
 
+Rode o treino antes dos testes: vários testes (avaliação, simulador e as páginas) dependem da pasta `artefatos/`, gerada por `scripts/treinar.py`.
+
 ```
+uv run python scripts/treinar.py
 uv run pytest
 ```
 
@@ -43,6 +48,7 @@ app/
     conteudo.py              lê os textos de app/conteudo/
   conteudo/                  textos das páginas em Markdown
   controllers/               1 por página; entregam dados prontos para desenhar
+    formato.py               formatação pt-BR dos números (48,7%)
     negocio_controller.py  dados_controller.py  preparacao_controller.py
     modelagem_controller.py  avaliacao_controller.py  simulador_controller.py
   views/                     1 por página; cada uma expõe render()

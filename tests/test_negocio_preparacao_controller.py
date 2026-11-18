@@ -14,3 +14,10 @@ def test_preparacao_traz_tabela_e_regra_de_vazamento():
     renomeacao = d.problemas[d.problemas.Problema.str.contains("Barueri")].iloc[0]
     assert "distintos" in renomeacao.Tratamento
     assert "jogos anteriores" in d.regra_vazamento
+
+
+def test_preparacao_item_dos_nomes_de_times():
+    d = preparacao_controller.dados_da_pagina()
+    nomes = d.problemas[d.problemas.Problema.str.startswith("45 nomes")].iloc[0]
+    assert "sem grafias diferentes para o mesmo nome" in nomes.Tratamento
+    assert "única ressalva é um clube renomeado (próximo item)" in nomes.Tratamento

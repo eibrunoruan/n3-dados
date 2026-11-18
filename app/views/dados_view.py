@@ -28,7 +28,7 @@ def render() -> None:
     st.dataframe(
         dados.perfil,
         hide_index=True,
-        column_config={"pct_vazio": st.column_config.NumberColumn("% vazio", format="%.1f%%")},
+        column_config={"coluna": "Coluna", "pct_vazio": st.column_config.NumberColumn("% vazio", format="%.1f%%")},
     )
 
     st.header("Três descobertas na análise exploratória")

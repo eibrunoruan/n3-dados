@@ -16,6 +16,13 @@ def main() -> None:
     print(resultado.metricas.to_string(index=False, float_format=lambda v: f"{v:.4f}"))
     print(f"Acurácia nos jogos confiantes: {resultado.acuracia_confiante:.4f}")
     print(f"Fração de jogos confiantes: {resultado.fracao_confiante:.4f}")
+    print(f"Regra do mandante nos jogos confiantes: {resultado.acuracia_mandante_confiante:.4f}")
+    print(f"Mandante vence fora do subconjunto confiante: {resultado.pct_mandante_vence_resto:.4f}")
+    print(
+        f"Jogos em que o modelo não previu M: {resultado.jogos_discordantes} "
+        f"(modelo acertou {resultado.acertos_modelo_discordantes}, regra do mandante {resultado.acertos_mandante_discordantes})"
+    )
+    print(f"Empates previstos: {resultado.empates_previstos} de {resultado.total_jogos}")
 
 
 if __name__ == "__main__":

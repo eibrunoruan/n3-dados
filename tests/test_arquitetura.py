@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-APP = Path("app")
+APP = Path(__file__).resolve().parent.parent / "app"
 PAGINAS = ["negocio", "dados", "preparacao", "modelagem", "avaliacao", "simulador"]
 
 
@@ -13,7 +13,18 @@ def _importa(arquivo: Path, *modulos: str) -> bool:
 
 def test_views_nao_importam_models():
     for f in (APP / "views").rglob("*.py"):
-        assert not _importa(f, "app.models"), f
+        assert not _importa(f, "app.models", "app import models"), f
+
+
+def test_deteccao_de_import_pega_as_formas_de_importar_models(tmp_path):
+    for linha in ("from app import models", "import app.models", "from app.models import x"):
+        arq = tmp_path / "v.py"
+        arq.write_text(linha + "\n", encoding="utf-8")
+        assert _importa(arq, "app.models", "app import models"), linha
+
+
+def test_pasta_app_existe_independente_do_diretorio_atual():
+    assert (APP / "main.py").is_file()
 
 
 def test_models_e_controllers_nao_importam_streamlit_nem_plotly():
@@ -22,9 +33,11 @@ def test_models_e_controllers_nao_importam_streamlit_nem_plotly():
             assert not _importa(f, "streamlit", "plotly"), f
 
 
-def test_controllers_so_importam_models_e_config():
+def test_controllers_so_importam_models_config_e_o_formatador():
     for f in (APP / "controllers").glob("*.py"):
-        assert not _importa(f, "app.views", "app.controllers.") or f.name == "__init__.py", f
+        texto = f.read_text(encoding="utf-8").replace("app.controllers.formato", "").replace("app.controllers import", "")
+        assert "app.views" not in texto, f
+        assert "app.controllers." not in texto or f.name == "__init__.py", f
 
 
 @pytest.mark.parametrize("pagina", PAGINAS)

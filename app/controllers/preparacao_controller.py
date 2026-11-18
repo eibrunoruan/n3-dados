@@ -29,8 +29,8 @@ _PROBLEMAS = [
     ),
     (
         "45 nomes de times distintos: conferir se há grafias diferentes do mesmo clube",
-        "Conferido: 45 nomes distintos, sem grafias duplicadas para o mesmo clube; nenhuma normalização necessária "
-        "(só remoção de espaços nas pontas)",
+        "Conferido: 45 nomes distintos, sem grafias diferentes para o mesmo nome; a única ressalva é um clube "
+        "renomeado (próximo item)",
     ),
     (
         "Clube renomeado: Grêmio Barueri (2009, \"Barueri\") e Grêmio Prudente (2010) são o mesmo clube",

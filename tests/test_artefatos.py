@@ -25,6 +25,13 @@ def test_salvar_e_carregar(tmp_path):
     assert str(av["previsoes"].data_hora.dtype).startswith("datetime64")
     assert math.isnan(av["metricas"].set_index("modelo").loc["Sorteio por frequência", "log_loss"])
     assert list(av["coeficientes"].index) == list(res.coeficientes.index)
+    for campo in (
+        "acuracia_mandante_confiante", "pct_mandante_vence_confiante", "pct_mandante_vence_resto",
+        "jogos_discordantes", "acertos_modelo_discordantes", "acertos_mandante_discordantes",
+        "empates_previstos", "total_jogos",
+    ):
+        assert av[campo] == getattr(res, campo)
+    assert av["frequencias_treino"] == res.frequencias_treino
     m, est, times = carregar_simulador(tmp_path)
     assert times == ["Flamengo", "Palmeiras"] and est.elo == estado.elo
 

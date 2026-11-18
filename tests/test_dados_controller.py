@@ -8,6 +8,7 @@ from app.controllers.dados_controller import (
     perfil_qualidade,
     resultados_por_temporada,
     vitoria_por_diff_elo,
+    vitoria_forma_parecida,
     vitoria_por_forma,
 )
 
@@ -21,7 +22,7 @@ def test_faixas_elo_cobrem_todos_os_jogos():
     df = partidas_com_features()
     r = vitoria_por_diff_elo(df)
     assert r.jogos.sum() == (df.temporada >= 2006).sum() and len(r) == 8
-    assert r.faixa.iloc[0] == "< -300" and r.faixa.iloc[-1] == "> 300"
+    assert r.faixa.iloc[0] == "< -300" and r.faixa.iloc[-1] == "≥ 300"
     assert r.pct_vitoria_mandante.dropna().between(0, 100).all()
     assert r.pct_vitoria_mandante[r.jogos == 0].isna().all()
 
@@ -36,7 +37,7 @@ def test_faixas_forma_cobrem_todos_os_jogos():
     df = partidas_com_features()
     r = vitoria_por_forma(df)
     assert r.jogos.sum() == (df.temporada >= 2006).sum() and len(r) == 10
-    assert r.faixa.iloc[0] == "< -2" and r.faixa.iloc[-1] == "> 2"
+    assert r.faixa.iloc[0] == "< -2" and r.faixa.iloc[-1] == "≥ 2"
 
 
 def test_faixas_respeitam_limite_inferior_inclusivo():
@@ -50,9 +51,9 @@ def test_faixas_respeitam_limite_inferior_inclusivo():
         }
     )
     elo = vitoria_por_diff_elo(df).set_index("faixa").jogos
-    assert elo["-300 a -200"] == 1 and elo["0 a 100"] == 1 and elo["> 300"] == 1
+    assert elo["-300 a -200"] == 1 and elo["0 a 100"] == 1 and elo["≥ 300"] == 1
     forma = vitoria_por_forma(df).set_index("faixa").jogos
-    assert forma["-2,0 a -1,5"] == 1 and forma["0,0 a 0,5"] == 1 and forma["> 2"] == 1
+    assert forma["-2,0 a -1,5"] == 1 and forma["0,0 a 0,5"] == 1 and forma["≥ 2"] == 1
 
 
 def test_perfil_qualidade_formacao():
@@ -67,7 +68,10 @@ def test_numeros_da_eda_sao_calculados_e_entram_nos_textos():
     assert "{" not in d.resultados.texto + d.elo.texto + d.forma.texto
     assert d.elo.titulo_grafico == "Quanto mais forte o mandante, mais ele vence: de 31% a 67%"
     assert "sobe de 31%" in d.elo.texto and "para 67%" in d.elo.texto and "de 0 a 14" in d.elo.texto
-    assert "cerca de 46%" in d.forma.texto and "cerca de 62%" in d.forma.texto and "(45 e 72)" in d.forma.texto
+    df = partidas_com_features()
+    pct_parecida, _ = vitoria_forma_parecida(df)
+    assert f"cerca de {pct_parecida:.0f}%" in d.forma.texto and "cerca de 62%" in d.forma.texto and "(45 e 72)" in d.forma.texto
+    assert "|diferença de forma| < 0,5" in d.forma.texto
 
 
 def test_numeros_da_eda_acompanham_os_dados():
@@ -82,5 +86,53 @@ def test_dados_da_pagina_tabelas_prontas_para_exibir():
     d = dados_da_pagina()
     assert set(d.resultados.tabela.resultado) == {"Mandante", "Empate", "Visitante"}
     assert list(d.arquivos.columns) == ["Arquivo", "Linhas", "Conteúdo", "Cobertura"]
-    assert list(d.perfil.columns) == ["coluna", "tipo", "pct_vazio"]
+    assert list(d.perfil.columns) == ["coluna", "pct_vazio"]
     assert d.fonte.startswith("Kaggle")
+
+
+def test_faixas_arredondam_ruido_de_ponto_flutuante():
+    # 0.7 - 0.2 = 0.49999999999999994: sem arredondar cairia na faixa errada
+    df = pd.DataFrame(
+        {
+            "temporada": [2010],
+            "resultado": ["M"],
+            "diff_elo": [0.0],
+            "forma_mandante": [0.7],
+            "forma_visitante": [0.2],
+        }
+    )
+    assert 0.7 - 0.2 < 0.5
+    forma = vitoria_por_forma(df).set_index("faixa").jogos
+    assert forma["0,5 a 1,0"] == 1 and forma["0,0 a 0,5"] == 0
+
+
+def test_forma_parecida_e_calculada_direto_pela_diferenca_absoluta():
+    df = pd.DataFrame(
+        {
+            "temporada": [2010] * 5,
+            "resultado": ["M", "V", "M", "M", "V"],
+            "diff_elo": [0.0] * 5,
+            "forma_mandante": [1.0, 1.2, 2.0, 0.7, 3.0],
+            "forma_visitante": [1.0, 1.5, 1.0, 0.2, 0.0],
+        }
+    )
+    # |dif| = 0, 0.3, 1.0, 0.5 (fora, pois 0.5 não é < 0.5), 3.0 -> só os 2 primeiros: M e V
+    pct, jogos = vitoria_forma_parecida(df)
+    assert jogos == 2 and pct == pytest.approx(50.0)
+
+
+def test_forma_parecida_ignora_temporadas_de_aquecimento():
+    df = pd.DataFrame(
+        {
+            "temporada": [2004, 2010],
+            "resultado": ["V", "M"],
+            "diff_elo": [0.0, 0.0],
+            "forma_mandante": [1.0, 1.0],
+            "forma_visitante": [1.0, 1.0],
+        }
+    )
+    assert vitoria_forma_parecida(df) == (100.0, 1)
+
+
+def test_titulo_do_grafico_de_resultados_e_o_novo():
+    assert dados_da_pagina().resultados.titulo_grafico == "O mandante vence quase metade dos jogos"

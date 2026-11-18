@@ -29,6 +29,15 @@ class ResultadoAvaliacao:
     coeficientes: pd.DataFrame
     acuracia_confiante: float
     fracao_confiante: float
+    acuracia_mandante_confiante: float
+    pct_mandante_vence_confiante: float
+    pct_mandante_vence_resto: float
+    jogos_discordantes: int
+    acertos_modelo_discordantes: int
+    acertos_mandante_discordantes: int
+    empates_previstos: int
+    total_jogos: int
+    frequencias_treino: dict[str, float]
 
 
 def dividir_treino_teste(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -75,6 +84,11 @@ def avaliar(df: pd.DataFrame) -> ResultadoAvaliacao:
     acuracia_confiante = (
         float((previsoes.previsto[confiante] == previsoes.resultado[confiante]).mean()) if confiante.any() else float("nan")
     )
+    mandante_venceu = previsoes.resultado == "M"
+    pct_mandante_confiante = float(mandante_venceu[confiante].mean()) if confiante.any() else float("nan")
+    pct_mandante_resto = float(mandante_venceu[~confiante].mean()) if (~confiante).any() else float("nan")
+    discordante = previsoes.previsto != "M"
+    modelo_acertou = previsoes.previsto == previsoes.resultado
     coeficientes = pd.DataFrame(logistica[-1].coef_.T, index=FEATURES, columns=logistica.classes_)
 
     return ResultadoAvaliacao(
@@ -84,6 +98,16 @@ def avaliar(df: pd.DataFrame) -> ResultadoAvaliacao:
         coeficientes=coeficientes,
         acuracia_confiante=acuracia_confiante,
         fracao_confiante=float(confiante.mean()),
+        # Na regra "sempre o mandante" acertar = o mandante vencer, então as duas taxas coincidem no subconjunto.
+        acuracia_mandante_confiante=pct_mandante_confiante,
+        pct_mandante_vence_confiante=pct_mandante_confiante,
+        pct_mandante_vence_resto=pct_mandante_resto,
+        jogos_discordantes=int(discordante.sum()),
+        acertos_modelo_discordantes=int(modelo_acertou[discordante].sum()),
+        acertos_mandante_discordantes=int(mandante_venceu[discordante].sum()),
+        empates_previstos=int((previsoes.previsto == "E").sum()),
+        total_jogos=len(previsoes),
+        frequencias_treino={c: float(f) for c, f in y_treino.value_counts(normalize=True).items()},
     )
 
 

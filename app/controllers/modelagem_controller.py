@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from app.controllers.formato import num
 from app.models import features, preditor
 from app.models.conteudo import ler_conteudo
 
@@ -29,6 +30,6 @@ def dados_da_pagina() -> DadosModelagem:
         intro_elo=ler_conteudo("modelagem_elo", **p),
         parametros_elo=ler_conteudo("modelagem_elo_parametros", **p),
         variaveis=ler_conteudo("modelagem_variaveis", **p),
-        legenda_variaveis=ler_conteudo("modelagem_legenda_variaveis", ppg=f"{p['PPG_PADRAO']:.2f}".replace(".", ",")),
+        legenda_variaveis=ler_conteudo("modelagem_legenda_variaveis", ppg=num(p["PPG_PADRAO"], 2)),
         treino_teste=ler_conteudo("modelagem_treino_teste", ultima_treino=p["TEMPORADA_TESTE"] - 1, **p),
     )
