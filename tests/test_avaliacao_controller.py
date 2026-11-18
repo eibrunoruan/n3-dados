@@ -92,3 +92,9 @@ def test_frase_empates_funciona_com_numero_diferente_de_zero():
     assert frase_empates(0, 380) == "não previu nenhum empate em 2024 (0 de 380)"
     assert frase_empates(1, 380) == "previu só 1 empate em 2024 (1 de 380)"
     assert frase_empates(5, 380) == "previu só 5 empates em 2024 (5 de 380)"
+
+
+def test_afirmacao_do_mesmo_tanto_vale_nos_dados_atuais():
+    # os textos dizem que, nos jogos confiantes, modelo e regra do mandante acertam o mesmo tanto
+    av = carregar_avaliacao(config.ARTEFATOS)
+    assert av["acuracia_confiante"] == av["acuracia_mandante_confiante"]
