@@ -92,13 +92,16 @@ Para "estrela fora", três caminhos foram discutidos: (1) suspensão do artilhei
 ### Modelagem (etapa 4)
 - Regressão logística multinomial (scikit-learn), variáveis padronizadas.
 - Modelo de comparação: Random Forest com as mesmas variáveis.
+- **Regra de empate** (só muda o palpite, não as probabilidades): palpite = empate se p_E ≥ limiar; senão o lado de maior probabilidade. O limiar é escolhido em 2021–2023 (logística treinada só até 2020, limiar de maior acurácia entre 20% e 35,5%, passo de 0,5 ponto), sem olhar 2024.
 - Treino: temporadas de 2006 a 2023 (2003–2005 só aquecem o Elo). Teste: temporada 2024 completa, prevista rodada a rodada (o Elo segue atualizando com os resultados reais de 2024 já ocorridos antes de cada jogo — informação legítima pré-jogo).
 
 ### Avaliação (etapa 5)
 - Referências: "mandante sempre vence" (~47% em 2024) e "sorteio pela frequência histórica".
 - Métricas: acurácia, log-loss (qualidade das probabilidades) e matriz de confusão.
+- Duas versões do palpite lado a lado: logística pura (nunca prevê empate) e logística + regra de empate (palpite principal do app), com acertos e erros de cada modelo.
+- Evidência de 2024: quantos jogos o palpite acertou e errou (total e por resultado real) e a lista dos 380 jogos com filtro Acertou/Errou.
 - Interpretação: coeficientes da logística (peso do mando, do Elo, da forma).
-- Limitações a apresentar: empates quase nunca são previstos; o dataset não tem escalações, então ausências de jogadores, lesões e troca de técnico ficam fora do modelo.
+- Limitações a apresentar: empate é a classe mais difícil (sem a regra nunca é previsto; com a regra, acerta-se pouco e o total de acertos não sobe); o dataset não tem escalações, então ausências de jogadores, lesões e troca de técnico ficam fora do modelo.
 
 ### EDA (etapa 2) — 3 gráficos com título-descoberta (propostas)
 1. Distribuição M/E/V por temporada → "O mandante vence quase metade dos jogos".
@@ -108,7 +111,7 @@ Para "estrela fora", três caminhos foram discutidos: (1) suspensão do artilhei
 ### Simulador (etapa 6)
 - App Streamlit: escolher mandante e visitante entre os 20 times da Série A 2024; exibe as 3 probabilidades em barra e o "porquê" (Elo e forma de cada time).
 - Usa o modelo final retreinado com 2006–2024 (2003–2005 só aquecem o Elo) e o estado de cada time (Elo, forma) ao fim de 2024.
-- Mostra também o acerto em 2024 vs. referência, para sustentar a recomendação.
+- Mostra o palpite do modelo (com a regra de empate e o mesmo limiar da avaliação) e, para sustentar a recomendação, o acerto em 2024 vs. referência.
 
 ## 7. Entregáveis e estrutura
 
