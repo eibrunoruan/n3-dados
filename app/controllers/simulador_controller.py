@@ -8,6 +8,7 @@ from app.controllers.formato import num, pct
 from app.models.conteudo import ler_conteudo
 from app.models.features import ELO_INICIAL, FEATURES, REGRESSAO_TEMPORADA, VANTAGEM_MANDO
 from app.models.preditor import CLASSES, PRIMEIRA_TEMPORADA_TREINO, TEMPORADA_TESTE
+from app.models.repositorio import carregar_partidas
 
 
 @dataclass
@@ -20,6 +21,12 @@ class Previsao:
     forma_mandante: float
     forma_visitante: float
     texto_porque: str
+
+
+@dataclass
+class Conferencia:
+    acertou: bool
+    texto: str
 
 
 @dataclass
@@ -64,6 +71,41 @@ def dados_da_pagina() -> DadosSimulador:
             discordantes=av["jogos_discordantes"],
             acertos_modelo=av["acertos_modelo_discordantes"],
             acertos_mandante=av["acertos_mandante_discordantes"],
+        ),
+    )
+
+
+def _descrever(resultado: str, mandante: str, visitante: str) -> str:
+    return {"M": f"vitória do {mandante}", "E": "empate", "V": f"vitória do {visitante}"}[resultado]
+
+
+def conferir_jogo_2024(mandante: str, visitante: str) -> Conferencia | None:
+    """Palpite do modelo de teste para o jogo real de 2024 com esse mando; None se não houve o jogo."""
+    if mandante == visitante:
+        raise ValueError("Escolha dois times diferentes.")
+    previsoes = carregar_avaliacao(config.ARTEFATOS)["previsoes"]
+    jogos = previsoes[(previsoes.mandante == mandante) & (previsoes.visitante == visitante)]
+    if jogos.empty:
+        return None
+    jogo = jogos.iloc[0]
+    partidas = carregar_partidas()
+    real = partidas[(partidas.mandante == mandante) & (partidas.visitante == visitante) & (partidas.data_hora == jogo.data_hora)].iloc[0]
+    acertou = bool(jogo.previsto == jogo.resultado)
+    return Conferencia(
+        acertou=acertou,
+        texto=ler_conteudo(
+            "simulador_conferencia",
+            data=jogo.data_hora.strftime("%d/%m/%Y"),
+            mandante=mandante,
+            visitante=visitante,
+            gols_mandante=real.gols_mandante,
+            gols_visitante=real.gols_visitante,
+            resultado=_descrever(jogo.resultado, mandante, visitante),
+            p_mandante=pct(jogo.p_M),
+            p_empate=pct(jogo.p_E),
+            p_visitante=pct(jogo.p_V),
+            previsto=_descrever(jogo.previsto, mandante, visitante),
+            veredito="acertou" if acertou else "errou",
         ),
     )
 

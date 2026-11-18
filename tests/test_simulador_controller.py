@@ -6,7 +6,14 @@ from app import config
 from app.controllers import ArtefatosAusentes
 from app.controllers.formato import pct
 from app.models.artefatos import carregar_avaliacao
-from app.controllers.simulador_controller import Previsao, dados_da_pagina, prever_confronto, times_disponiveis
+from app.controllers.simulador_controller import (
+    Previsao,
+    conferir_jogo_2024,
+    dados_da_pagina,
+    prever_confronto,
+    times_disponiveis,
+)
+from app.models.repositorio import carregar_partidas
 
 
 def test_prever_confronto_probabilidades():
@@ -59,8 +66,37 @@ def test_simulador_palmeiras_flamengo_e_inverso_nao_mudam():
     assert f"{prever_confronto('Flamengo', 'Palmeiras').p_mandante:.1%}" == "45.3%"
 
 
+def test_conferir_jogo_2024_compara_palpite_com_resultado_real():
+    c = conferir_jogo_2024("Palmeiras", "Flamengo")
+    previsoes = carregar_avaliacao(config.ARTEFATOS)["previsoes"]
+    jogo = previsoes[(previsoes.mandante == "Palmeiras") & (previsoes.visitante == "Flamengo")].iloc[0]
+    partidas = carregar_partidas()
+    real = partidas[(partidas.mandante == "Palmeiras") & (partidas.visitante == "Flamengo") & (partidas.temporada == 2024)].iloc[0]
+    assert c.acertou == (jogo.previsto == jogo.resultado)
+    assert c.acertou is False  # empate em 2024; o palpite era vitória do mandante
+    t = c.texto
+    assert f"{real.gols_mandante} x {real.gols_visitante}" in t and "21/04/2024" in t
+    assert "empate" in t and "vitória do Palmeiras" in t and pct(jogo.p_M) in t
+    assert "até 2023" in t and "errou" in t
+    assert "{" not in t and not re.search(r"\d\.\d", t)
+
+
+def test_conferir_jogo_2024_acerto_e_mesmo_time():
+    previsoes = carregar_avaliacao(config.ARTEFATOS)["previsoes"]
+    acerto = previsoes[previsoes.previsto == previsoes.resultado].iloc[0]
+    c = conferir_jogo_2024(acerto.mandante, acerto.visitante)
+    assert c.acertou is True and "acertou" in c.texto
+    with pytest.raises(ValueError, match="dois times diferentes"):
+        conferir_jogo_2024("Flamengo", "Flamengo")
+
+
 def test_simulador_propaga_artefatos_ausentes(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "ARTEFATOS", tmp_path)
-    for chamada in (dados_da_pagina, times_disponiveis, lambda: prever_confronto("Palmeiras", "Flamengo")):
+    for chamada in (
+        dados_da_pagina,
+        times_disponiveis,
+        lambda: prever_confronto("Palmeiras", "Flamengo"),
+        lambda: conferir_jogo_2024("Palmeiras", "Flamengo"),
+    ):
         with pytest.raises(ArtefatosAusentes):
             chamada()

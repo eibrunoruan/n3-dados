@@ -54,3 +54,9 @@ def test_simulador_inverter_mando_muda_probabilidade():
         return [m.value for m in at.metric if m.label == "Vitória do mandante"][0]
 
     assert p_mandante("Palmeiras", "Flamengo") != p_mandante("Flamengo", "Palmeiras")
+
+
+def test_simulador_mostra_se_o_palpite_de_2024_bateu():
+    at = _pagina("simulador").run()
+    assert not at.exception
+    assert "Palmeiras" in at.warning[0].value and "errou" in at.warning[0].value

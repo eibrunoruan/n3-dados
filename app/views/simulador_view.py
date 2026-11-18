@@ -2,7 +2,7 @@ import streamlit as st
 
 from app.controllers import ArtefatosAusentes
 from app.controllers.formato import pct
-from app.controllers.simulador_controller import dados_da_pagina, prever_confronto
+from app.controllers.simulador_controller import conferir_jogo_2024, dados_da_pagina, prever_confronto
 from app.views.componentes import graficos
 
 
@@ -38,6 +38,15 @@ def render() -> None:
 
     st.subheader("Por que o modelo chegou nisso")
     st.write(previsao.texto_porque)
+
+    st.subheader("O palpite bateu em 2024?")
+    conferencia = conferir_jogo_2024(mandante, visitante)
+    if conferencia is None:
+        st.info(f"{mandante} e {visitante} não se enfrentaram com esse mando em 2024.")
+    elif conferencia.acertou:
+        st.success(conferencia.texto)
+    else:
+        st.warning(conferencia.texto)
 
     st.subheader("Recomendação")
     st.success(dados.texto_recomendacao)
