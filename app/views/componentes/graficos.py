@@ -51,6 +51,20 @@ def grafico_matriz_confusao(matriz: list[list[int]]) -> go.Figure:
     )
 
 
+def grafico_acertos_erros(tabela: pd.DataFrame) -> go.Figure:
+    return px.bar(
+        tabela,
+        x="resultado",
+        y="jogos",
+        color="situação",
+        barmode="group",
+        text_auto=True,
+        category_orders={"resultado": ["Mandante", "Empate", "Visitante"], "situação": ["Acertou", "Errou"]},
+        labels={"resultado": "Resultado real", "jogos": "Jogos", "situação": "Palpite"},
+        color_discrete_map={"Acertou": "#2ca02c", "Errou": "#d62728"},
+    )
+
+
 def grafico_coeficientes(coeficientes: pd.DataFrame) -> go.Figure:
     return px.bar(
         coeficientes,

@@ -27,6 +27,7 @@ def render() -> None:
         st.stop()
 
     st.subheader(f"{mandante} x {visitante}")
+    st.info(f"**Palpite do modelo: {previsao.palpite}**")
     c1, c2, c3 = st.columns(3)
     c1.metric("Vitória do mandante", pct(previsao.p_mandante))
     c2.metric("Empate", pct(previsao.p_empate))
@@ -40,6 +41,7 @@ def render() -> None:
     st.write(previsao.texto_porque)
 
     st.subheader("O palpite bateu em 2024?")
+    st.write(dados.texto_evidencia)
     conferencia = conferir_jogo_2024(mandante, visitante)
     if conferencia is None:
         st.info(f"{mandante} e {visitante} não se enfrentaram com esse mando em 2024.")

@@ -22,3 +22,9 @@ def render() -> None:
 
     st.header("Divisão treino e teste")
     st.write(dados.treino_teste)
+
+    st.header("Regra de empate")
+    if dados.regra_empate is None:
+        st.warning("Artefatos não encontrados. Rode: uv run python scripts/treinar.py")
+    else:
+        st.write(dados.regra_empate)

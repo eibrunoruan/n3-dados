@@ -23,3 +23,12 @@ def test_graficos_devolvem_figuras():
     assert isinstance(graficos.grafico_matriz_confusao([[1, 2, 3], [4, 5, 6], [7, 8, 9]]), go.Figure)
     coef = pd.DataFrame({"variável": ["a", "b"], "classe": ["Mandante", "Mandante"], "coeficiente": [0.1, -0.2]})
     assert isinstance(graficos.grafico_coeficientes(coef), go.Figure)
+
+
+def test_grafico_acertos_erros_por_resultado():
+    tabela = pd.DataFrame(
+        {"resultado": ["Mandante", "Mandante", "Empate", "Empate"], "situação": ["Acertou", "Errou"] * 2, "jogos": [151, 29, 21, 80]}
+    )
+    fig = graficos.grafico_acertos_erros(tabela)
+    assert isinstance(fig, go.Figure)
+    assert {t.name for t in fig.data} == {"Acertou", "Errou"}

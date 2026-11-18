@@ -4,10 +4,10 @@ import pandas as pd
 
 from app import config
 from app.models.artefatos import carregar_avaliacao, carregar_simulador
-from app.controllers.formato import num, pct
+from app.controllers.formato import frase_confiantes, num, pct
 from app.models.conteudo import ler_conteudo
 from app.models.features import ELO_INICIAL, FEATURES, REGRESSAO_TEMPORADA, VANTAGEM_MANDO
-from app.models.preditor import CLASSES, PRIMEIRA_TEMPORADA_TREINO, TEMPORADA_TESTE
+from app.models.preditor import CLASSES, PRIMEIRA_TEMPORADA_TREINO, TEMPORADA_TESTE, TEMPORADAS_VALIDACAO, palpite_com_empate
 from app.models.repositorio import carregar_partidas
 
 
@@ -21,6 +21,7 @@ class Previsao:
     forma_mandante: float
     forma_visitante: float
     texto_porque: str
+    palpite: str
 
 
 @dataclass
@@ -35,6 +36,7 @@ class DadosSimulador:
     indice_mandante: int
     indice_visitante: int
     texto_modelo: str
+    texto_evidencia: str
     texto_recomendacao: str
 
 
@@ -46,7 +48,10 @@ def dados_da_pagina() -> DadosSimulador:
     """Propaga ArtefatosAusentes se os artefatos não foram gerados."""
     times = times_disponiveis()
     av = carregar_avaliacao(config.ARTEFATOS)
-    metricas = av["metricas"].set_index("modelo").acuracia
+    metricas = av["metricas"].set_index("modelo")
+    modelo = metricas.loc["Logística + regra de empate"]
+    referencia = metricas.loc["Sempre o mandante"]
+    inicio, fim = TEMPORADAS_VALIDACAO
     return DadosSimulador(
         times=times,
         indice_mandante=_indice(times, "Palmeiras", 0),
@@ -57,6 +62,12 @@ def dados_da_pagina() -> DadosSimulador:
             ultima=TEMPORADA_TESTE,
             regressao=pct(REGRESSAO_TEMPORADA, 0),
             elo_inicial=num(ELO_INICIAL, 0),
+            limiar_empate=pct(av["limiar_empate"]),
+            validacao_inicio=inicio,
+            validacao_fim=fim,
+        ),
+        texto_evidencia=ler_conteudo(
+            "simulador_evidencia", acertos=int(modelo.acertos), erros=int(modelo.erros), total=av["total_jogos"]
         ),
         texto_recomendacao=ler_conteudo(
             "simulador_recomendacao",
@@ -64,8 +75,11 @@ def dados_da_pagina() -> DadosSimulador:
             fracao=pct(av["fracao_confiante"]),
             pct_conf=pct(av["pct_mandante_vence_confiante"]),
             pct_resto=pct(av["pct_mandante_vence_resto"]),
-            acuracia_logistica=pct(metricas["Regressão logística"]),
-            acuracia_referencia=pct(metricas["Sempre o mandante"]),
+            frase_confiantes=frase_confiantes(av["jogos_confiantes"], av["confiantes_palpite_mandante"]),
+            acertos_modelo_total=int(modelo.acertos),
+            acuracia_logistica=pct(modelo.acuracia),
+            acertos_referencia=int(referencia.acertos),
+            acuracia_referencia=pct(referencia.acuracia),
             concordam=av["total_jogos"] - av["jogos_discordantes"],
             total=av["total_jogos"],
             discordantes=av["jogos_discordantes"],
@@ -118,6 +132,7 @@ def prever_confronto(mandante: str, visitante: str) -> Previsao:
     if mandante == visitante:
         raise ValueError("Escolha dois times diferentes.")
     modelo, estado, times = carregar_simulador(config.ARTEFATOS)
+    limiar_empate = carregar_avaliacao(config.ARTEFATOS)["limiar_empate"]
     for time in (mandante, visitante):
         if time not in times:
             raise ValueError(f"Time indisponível para previsão: {time}.")
@@ -127,6 +142,8 @@ def prever_confronto(mandante: str, visitante: str) -> Previsao:
     # CLASSES = ["E", "M", "V"]; mapeia pelo rótulo, não pela posição
     if sorted(CLASSES) != sorted(por_classe):
         raise RuntimeError(f"Classes do modelo inesperadas: {sorted(por_classe)}.")
+    probs = pd.DataFrame([{f"p_{c}": p for c, p in por_classe.items()}])
+    palpite = _descrever(palpite_com_empate(probs, limiar_empate).iloc[0], mandante, visitante)
     return Previsao(
         p_mandante=float(por_classe["M"]),
         p_empate=float(por_classe["E"]),
@@ -135,6 +152,7 @@ def prever_confronto(mandante: str, visitante: str) -> Previsao:
         elo_visitante=feats["elo_visitante"],
         forma_mandante=feats["forma_mandante"],
         forma_visitante=feats["forma_visitante"],
+        palpite=palpite,
         texto_porque=ler_conteudo(
             "simulador_porque",
             mandante=mandante,

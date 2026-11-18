@@ -13,7 +13,9 @@ def main() -> None:
     times = sorted(df[df.temporada == TEMPORADA_TESTE].mandante.unique())
     salvar(resultado, modelo, estado, times)
 
+    print(f"Limiar de empate (escolhido em 2021–2023): {resultado.limiar_empate:.3f}")
     print(resultado.metricas.to_string(index=False, float_format=lambda v: f"{v:.4f}"))
+    print(f"Acertos por resultado real: {resultado.acertos_por_resultado}")
     print(f"Acurácia nos jogos confiantes: {resultado.acuracia_confiante:.4f}")
     print(f"Fração de jogos confiantes: {resultado.fracao_confiante:.4f}")
     print(f"Regra do mandante nos jogos confiantes: {resultado.acuracia_mandante_confiante:.4f}")

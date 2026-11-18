@@ -19,6 +19,10 @@ _CAMPOS_CONFIANCA = [
     "acertos_mandante_discordantes",
     "empates_previstos",
     "total_jogos",
+    "jogos_confiantes",
+    "confiantes_palpite_mandante",
+    "limiar_empate",
+    "acertos_por_resultado",
     "frequencias_treino",
 ]
 _AVALIACAO = "avaliacao.json"
@@ -79,12 +83,11 @@ def _exigir(origem: Path, nomes: list[str]) -> None:
 
 
 def carregar_avaliacao(origem: Path = ARTEFATOS) -> dict:
-    """Chaves: metricas (DataFrame), matrizes, coeficientes (DataFrame), acuracia_confiante, fracao_confiante, limiar, os campos de _CAMPOS_CONFIANCA e previsoes (DataFrame)."""
+    """Chaves: metricas (DataFrame, com acertos e erros), matrizes, coeficientes (DataFrame), acuracia_confiante, fracao_confiante, limiar, os campos de _CAMPOS_CONFIANCA e previsoes (DataFrame)."""
     _exigir(origem, [_AVALIACAO, _PREVISOES])
     dados = json.loads((origem / _AVALIACAO).read_text(encoding="utf-8"))
-    dados["metricas"] = pd.DataFrame(dados["metricas"], columns=["modelo", "acuracia", "log_loss"]).astype(
-        {"acuracia": float, "log_loss": float}
-    )
+    dados["metricas"] = pd.DataFrame(dados["metricas"], columns=["modelo", "acuracia", "log_loss", "acertos", "erros"]
+    ).astype({"acuracia": float, "log_loss": float, "acertos": int, "erros": int})
     dados["coeficientes"] = pd.DataFrame(**dados["coeficientes"])
     dados["previsoes"] = pd.read_csv(origem / _PREVISOES, parse_dates=["data_hora"])
     return dados

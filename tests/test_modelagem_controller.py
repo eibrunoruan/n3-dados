@@ -17,3 +17,9 @@ def test_variaveis_listam_todas_as_features():
     d = dados_da_pagina()
     for f in features.FEATURES:
         assert f"`{f}`" in d.variaveis
+
+
+def test_regra_de_empate_explica_limiar_e_validacao():
+    d = dados_da_pagina()
+    t = d.regra_empate
+    assert "29,5%" in t and "2021" in t and "2023" in t and "{" not in t

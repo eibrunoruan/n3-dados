@@ -29,8 +29,13 @@ def test_salvar_e_carregar(tmp_path):
         "acuracia_mandante_confiante", "pct_mandante_vence_confiante", "pct_mandante_vence_resto",
         "jogos_discordantes", "acertos_modelo_discordantes", "acertos_mandante_discordantes",
         "empates_previstos", "total_jogos",
+        "limiar_empate", "acertos_por_resultado", "jogos_confiantes", "confiantes_palpite_mandante",
     ):
         assert av[campo] == getattr(res, campo)
+    assert list(av["metricas"].columns) == ["modelo", "acuracia", "log_loss", "acertos", "erros"]
+    assert av["metricas"].acertos.tolist() == res.metricas.acertos.tolist()
+    assert {"previsto", "previsto_sem_empate"} <= set(av["previsoes"].columns)
+    assert av["previsoes"].previsto.tolist() == res.previsoes.previsto.tolist()
     assert av["frequencias_treino"] == res.frequencias_treino
     m, est, times = carregar_simulador(tmp_path)
     assert times == ["Flamengo", "Palmeiras"] and est.elo == estado.elo
