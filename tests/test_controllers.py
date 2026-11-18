@@ -92,3 +92,14 @@ def test_controllers_propagam_artefatos_ausentes(tmp_path, monkeypatch):
         times_disponiveis()
     with pytest.raises(ArtefatosAusentes):
         prever_confronto("Palmeiras", "Flamengo")
+
+
+def test_parametros_modelo_expoe_constantes_do_modelo():
+    from app.controllers.avaliacao_controller import parametros_modelo
+    from app.models import features, preditor
+
+    p = parametros_modelo()
+    assert p["K"] == features.K and p["VANTAGEM_MANDO"] == features.VANTAGEM_MANDO
+    assert p["FEATURES"] == features.FEATURES
+    assert p["TEMPORADA_TESTE"] == preditor.TEMPORADA_TESTE
+    assert p["LIMIAR_CONFIANCA"] == preditor.LIMIAR_CONFIANCA
