@@ -22,9 +22,11 @@ _CAMPOS_CONFIANCA = [
     "jogos_confiantes",
     "confiantes_palpite_mandante",
     "limiar_empate",
+    "validacao_empate",
     "acertos_por_resultado",
     "frequencias_treino",
 ]
+_COLUNAS_METRICAS = ["modelo", "acuracia", "log_loss", "acertos", "erros"]
 _AVALIACAO = "avaliacao.json"
 _PREVISOES = "previsoes_2024.csv"
 _MODELO = "modelo_final.joblib"
@@ -82,11 +84,20 @@ def _exigir(origem: Path, nomes: list[str]) -> None:
         )
 
 
+def _exigir_atualizados(dados: dict) -> None:
+    colunas_ok = all(set(_COLUNAS_METRICAS) <= set(linha) for linha in dados.get("metricas", []))
+    if not colunas_ok or any(c not in dados for c in _CAMPOS_CONFIANCA):
+        raise ArtefatosAusentes(
+            "Artefatos desatualizados: faltam campos da avaliação. Rode `uv run python scripts/treinar.py`."
+        )
+
+
 def carregar_avaliacao(origem: Path = ARTEFATOS) -> dict:
     """Chaves: metricas (DataFrame, com acertos e erros), matrizes, coeficientes (DataFrame), acuracia_confiante, fracao_confiante, limiar, os campos de _CAMPOS_CONFIANCA e previsoes (DataFrame)."""
     _exigir(origem, [_AVALIACAO, _PREVISOES])
     dados = json.loads((origem / _AVALIACAO).read_text(encoding="utf-8"))
-    dados["metricas"] = pd.DataFrame(dados["metricas"], columns=["modelo", "acuracia", "log_loss", "acertos", "erros"]
+    _exigir_atualizados(dados)
+    dados["metricas"] = pd.DataFrame(dados["metricas"], columns=_COLUNAS_METRICAS
     ).astype({"acuracia": float, "log_loss": float, "acertos": int, "erros": int})
     dados["coeficientes"] = pd.DataFrame(**dados["coeficientes"])
     dados["previsoes"] = pd.read_csv(origem / _PREVISOES, parse_dates=["data_hora"])

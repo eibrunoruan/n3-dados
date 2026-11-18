@@ -43,6 +43,7 @@ class ResultadoAvaliacao:
     jogos_confiantes: int
     confiantes_palpite_mandante: int
     limiar_empate: float
+    validacao_empate: dict[str, float]
     acertos_por_resultado: dict[str, dict[str, int]]
     frequencias_treino: dict[str, float]
 
@@ -76,15 +77,33 @@ def palpite_com_empate(probs: pd.DataFrame, limiar: float) -> pd.Series:
     return pd.Series(np.where(probs.p_E >= limiar, "E", lado), index=probs.index)
 
 
-def escolher_limiar_empate(df: pd.DataFrame) -> float:
-    """Limiar de maior acurácia em 2021–2023, com a logística treinada só antes disso (nunca vê 2024)."""
+def _probabilidades_validacao(df: pd.DataFrame):
+    """Logística treinada só antes da validação; devolve o modelo, os jogos de validação e as probabilidades."""
     inicio, fim = TEMPORADAS_VALIDACAO
     treino = df[(df.temporada >= PRIMEIRA_TEMPORADA_TREINO) & (df.temporada < inicio)]
     validacao = df[(df.temporada >= inicio) & (df.temporada <= fim)]
     modelo = _criar_logistica().fit(treino[FEATURES], treino.resultado)
-    probs = _tabela_de_probabilidades(modelo, validacao[FEATURES])
+    return modelo, validacao, _tabela_de_probabilidades(modelo, validacao[FEATURES])
+
+
+def escolher_limiar_empate(df: pd.DataFrame) -> float:
+    """Limiar de maior acurácia em 2021–2023, com a logística treinada só antes disso (nunca vê 2024)."""
+    _, validacao, probs = _probabilidades_validacao(df)
     acuracias = [accuracy_score(validacao.resultado, palpite_com_empate(probs, l)) for l in LIMIARES_EMPATE]
     return round(float(LIMIARES_EMPATE[int(np.argmax(acuracias))]), 3)
+
+
+def acuracia_validacao(df: pd.DataFrame, limiar: float) -> dict[str, float]:
+    """Acurácia em 2021–2023 com e sem a regra de empate (mesmo modelo da escolha do limiar)."""
+    modelo, validacao, probs = _probabilidades_validacao(df)
+    y = validacao.resultado
+    return {
+        "jogos": len(y),
+        "acuracia_com_regra": float(accuracy_score(y, palpite_com_empate(probs, limiar))),
+        "acuracia_sem_regra": float(accuracy_score(y, modelo.predict(validacao[FEATURES]))),
+        "acertos_com_regra": int((palpite_com_empate(probs, limiar) == y).sum()),
+        "acertos_sem_regra": int((modelo.predict(validacao[FEATURES]) == y).sum()),
+    }
 
 
 def _acertos_por_resultado(previsoes: pd.DataFrame) -> dict[str, dict[str, int]]:
@@ -156,6 +175,7 @@ def avaliar(df: pd.DataFrame) -> ResultadoAvaliacao:
         jogos_confiantes=int(confiante.sum()),
         confiantes_palpite_mandante=int((previsoes.previsto[confiante] == "M").sum()),
         limiar_empate=limiar_empate,
+        validacao_empate=acuracia_validacao(df, limiar_empate),
         acertos_por_resultado=_acertos_por_resultado(previsoes),
         frequencias_treino={c: float(f) for c, f in y_treino.value_counts(normalize=True).items()},
     )

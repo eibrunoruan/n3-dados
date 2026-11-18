@@ -1,9 +1,9 @@
 from dataclasses import dataclass
 
-from app.controllers.formato import num, pct
-from app.models.artefatos import ArtefatosAusentes, carregar_avaliacao
 from app import config
+from app.controllers.formato import num, pct
 from app.models import features, preditor
+from app.models.artefatos import ArtefatosAusentes, carregar_avaliacao
 from app.models.conteudo import ler_conteudo
 
 
@@ -29,11 +29,21 @@ def parametros_modelo() -> dict:
 def _texto_regra_empate() -> str | None:
     """None se os artefatos ainda não foram gerados (o limiar escolhido vem deles)."""
     try:
-        limiar = carregar_avaliacao(config.ARTEFATOS)["limiar_empate"]
+        av = carregar_avaliacao(config.ARTEFATOS)
     except ArtefatosAusentes:
         return None
     inicio, fim = preditor.TEMPORADAS_VALIDACAO
-    return ler_conteudo("modelagem_regra_empate", limiar=pct(limiar), inicio=inicio, fim=fim)
+    v = av["validacao_empate"]
+    return ler_conteudo(
+        "modelagem_regra_empate",
+        limiar=pct(av["limiar_empate"]),
+        inicio=inicio,
+        fim=fim,
+        acuracia_com=pct(v["acuracia_com_regra"], 2),
+        acuracia_sem=pct(v["acuracia_sem_regra"], 2),
+        jogos=v["jogos"],
+        diferenca=v["acertos_com_regra"] - v["acertos_sem_regra"],
+    )
 
 
 def dados_da_pagina() -> DadosModelagem:

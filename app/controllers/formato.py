@@ -14,7 +14,10 @@ def pct(valor: float, casas: int = 1) -> str:
 def frase_confiantes(confiantes: int, palpite_mandante: int) -> str:
     """Diz se, nos jogos confiantes, o palpite do modelo coincide com a regra "sempre o mandante"."""
     if confiantes == palpite_mandante:
-        return f"o palpite foi mandante em todos os {confiantes} jogos, então acerta exatamente o mesmo que a regra do mandante"
+        return (
+            f"o palpite foi mandante em todos os {confiantes} jogos, então acerta exatamente o mesmo que a regra do mandante "
+            "(não é acerto extra do modelo)"
+        )
     return (
         f"o palpite foi mandante em {palpite_mandante} dos {confiantes} jogos, "
         "então só nesses o acerto coincide com o da regra do mandante"

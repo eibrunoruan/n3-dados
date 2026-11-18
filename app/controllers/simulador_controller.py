@@ -67,7 +67,7 @@ def dados_da_pagina() -> DadosSimulador:
             validacao_fim=fim,
         ),
         texto_evidencia=ler_conteudo(
-            "simulador_evidencia", acertos=int(modelo.acertos), erros=int(modelo.erros), total=av["total_jogos"]
+            "evidencia_acertos", acertos=int(modelo.acertos), erros=int(modelo.erros), total=av["total_jogos"]
         ),
         texto_recomendacao=ler_conteudo(
             "simulador_recomendacao",
@@ -120,6 +120,8 @@ def conferir_jogo_2024(mandante: str, visitante: str) -> Conferencia | None:
             p_visitante=pct(jogo.p_V),
             previsto=_descrever(jogo.previsto, mandante, visitante),
             veredito="acertou" if acertou else "errou",
+            primeira=PRIMEIRA_TEMPORADA_TREINO,
+            ultima=TEMPORADA_TESTE,
         ),
     )
 

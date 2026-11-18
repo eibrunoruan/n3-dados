@@ -129,9 +129,11 @@ def dados_da_pagina() -> DadosAvaliacao:
                      "log_loss": "Log-loss (menor é melhor)"}
         ),
         texto_empates=_texto_empates(av, metricas),
-        resumo_acertos=(
-            f"O palpite do modelo acertou {metricas.loc[_COM_REGRA, 'acertos']} e errou {metricas.loc[_COM_REGRA, 'erros']} "
-            f"dos {av['total_jogos']} jogos de 2024."
+        resumo_acertos=ler_conteudo(
+            "evidencia_acertos",
+            acertos=metricas.loc[_COM_REGRA, "acertos"],
+            erros=metricas.loc[_COM_REGRA, "erros"],
+            total=av["total_jogos"],
         ),
         acertos_por_resultado=_acertos_por_resultado_para_grafico(av["acertos_por_resultado"]),
         texto_comparacao=ler_conteudo(
@@ -149,7 +151,7 @@ def dados_da_pagina() -> DadosAvaliacao:
         ajuda_confianca=(
             f"Vale para {pct(av['fracao_confiante'])} dos jogos de 2024; "
             f"nos demais, o mandante vence {pct(av['pct_mandante_vence_resto'])}. "
-            f"Não é acerto extra do modelo: {frase_confiantes(av['jogos_confiantes'], av['confiantes_palpite_mandante'])}."
+            f"Nos jogos confiantes, {frase_confiantes(av['jogos_confiantes'], av['confiantes_palpite_mandante'])}."
         ),
         texto_confianca=ler_conteudo(
             "avaliacao_confianca",

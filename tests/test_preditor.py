@@ -115,6 +115,13 @@ def test_avaliacao_com_regra_de_empate_bate_com_o_experimento(dados):
     assert (res.jogos_confiantes, res.confiantes_palpite_mandante) == (122, 122)
 
 
+def test_acuracia_na_validacao_com_e_sem_regra(dados):
+    v = avaliar(dados).validacao_empate
+    assert v["jogos"] == 1140
+    assert (v["acertos_com_regra"], v["acertos_sem_regra"]) == (round(v["acuracia_com_regra"] * 1140), round(v["acuracia_sem_regra"] * 1140))
+    assert v["acuracia_com_regra"] == pytest.approx(0.4798, abs=1e-4) and v["acuracia_sem_regra"] == pytest.approx(0.4772, abs=1e-4)
+
+
 def test_previsoes_tem_palpite_com_e_sem_empate(dados):
     p = avaliar(dados).previsoes
     assert (p.previsto == "E").sum() == 68 and (p.previsto_sem_empate == "E").sum() == 0

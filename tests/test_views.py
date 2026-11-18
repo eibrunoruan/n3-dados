@@ -28,7 +28,7 @@ def test_main_com_navegacao_renderiza():
     assert not at.exception
 
 
-@pytest.mark.parametrize("pagina", ["avaliacao", "simulador"])
+@pytest.mark.parametrize("pagina", ["modelagem", "avaliacao", "simulador"])
 def test_sem_artefatos_mostra_aviso(pagina, tmp_path, monkeypatch):
     monkeypatch.setattr(config, "ARTEFATOS", tmp_path)
     at = _pagina(pagina).run()

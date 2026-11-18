@@ -23,3 +23,4 @@ def test_regra_de_empate_explica_limiar_e_validacao():
     d = dados_da_pagina()
     t = d.regra_empate
     assert "29,5%" in t and "2021" in t and "2023" in t and "{" not in t
+    assert "acertou 47,98% dos 1140 jogos contra 47,72% sem ela (3 jogos de diferença)" in t

@@ -106,7 +106,7 @@ def test_afirmacao_sobre_jogos_confiantes_e_calculada_e_vale_nos_dados_atuais():
 
 def test_resumo_de_acertos_e_erros_bate_com_os_artefatos():
     d = dados_da_pagina()
-    assert d.resumo_acertos == "O palpite do modelo acertou 181 e errou 199 dos 380 jogos de 2024."
+    assert d.resumo_acertos == "Em 2024 o palpite do modelo acertou 181 e errou 199 dos 380 jogos."
     t = d.acertos_por_resultado
     assert list(t.columns) == ["resultado", "situação", "jogos"]
     assert t.groupby("situação").jogos.sum().to_dict() == {"Acertou": 181, "Errou": 199}

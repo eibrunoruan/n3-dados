@@ -89,6 +89,7 @@ def test_conferir_jogo_2024_compara_palpite_com_resultado_real():
     t = c.texto
     assert f"{real.gols_mandante} x {real.gols_visitante}" in t and "21/04/2024" in t
     assert "empate" in t and "vitória do Palmeiras" in t and pct(jogo.p_M) in t
+    assert "O palpite era empate" in t and "palpite acima vêm do modelo final (2006–2024)" in t
     assert "até 2023" in t and "acertou" in t and "O palpite era empate" in t
     assert "{" not in t and not re.search(r"\d\.\d", t)
 
