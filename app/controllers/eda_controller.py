@@ -39,6 +39,7 @@ def _extremo(valor: float) -> str:
 
 
 def _vitoria_por_faixa(valores: pd.Series, resultado: pd.Series, cortes: list, casas: int) -> pd.DataFrame:
+    # Faixa sem jogos (jogos == 0) tem pct_vitoria_mandante = NaN (sem dados, não 0%).
     bordas = [-np.inf, *cortes, np.inf]
     rotulos = (
         [f"< {_extremo(cortes[0])}"]
@@ -50,7 +51,7 @@ def _vitoria_por_faixa(valores: pd.Series, resultado: pd.Series, cortes: list, c
     return pd.DataFrame(
         {
             "faixa": rotulos,
-            "pct_vitoria_mandante": (agrupado["mean"].fillna(0) * 100).to_numpy(),
+            "pct_vitoria_mandante": (agrupado["mean"] * 100).to_numpy(),
             "jogos": agrupado["size"].to_numpy(),
         }
     )

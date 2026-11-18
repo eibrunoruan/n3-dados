@@ -25,12 +25,14 @@ def test_faixas_elo_cobrem_todos_os_jogos():
     r = vitoria_por_diff_elo(df)
     assert r.jogos.sum() == (df.temporada >= 2006).sum() and len(r) == 8
     assert r.faixa.iloc[0] == "< -300" and r.faixa.iloc[-1] == "> 300"
-    assert r.pct_vitoria_mandante.between(0, 100).all()
+    assert r.pct_vitoria_mandante.dropna().between(0, 100).all()
+    assert r.pct_vitoria_mandante[r.jogos == 0].isna().all()
 
 
 def test_vitoria_mandante_cresce_com_diff_elo():
     r = vitoria_por_diff_elo(partidas_com_features())
-    assert r.pct_vitoria_mandante.iloc[-1] > r.pct_vitoria_mandante.iloc[0]
+    populadas = r[r.jogos > 0].set_index("faixa").pct_vitoria_mandante
+    assert populadas["100 a 200"] > populadas["0 a 100"] > populadas["-100 a 0"] > populadas["-200 a -100"]
 
 
 def test_faixas_forma_cobrem_todos_os_jogos():

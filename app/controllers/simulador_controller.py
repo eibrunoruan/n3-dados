@@ -34,7 +34,8 @@ def prever_confronto(mandante: str, visitante: str) -> Previsao:
     proba = modelo.predict_proba(pd.DataFrame([{f: feats[f] for f in FEATURES}]))[0]
     por_classe = dict(zip(modelo.classes_, proba))
     # CLASSES = ["E", "M", "V"]; mapeia pelo rótulo, não pela posição
-    assert sorted(CLASSES) == sorted(por_classe)
+    if sorted(CLASSES) != sorted(por_classe):
+        raise RuntimeError(f"Classes do modelo inesperadas: {sorted(por_classe)}.")
     return Previsao(
         p_mandante=float(por_classe["M"]),
         p_empate=float(por_classe["E"]),
